@@ -1,4 +1,5 @@
 import numpy as np
+import os
 import threading
 import time
 from enum import IntEnum
@@ -92,7 +93,10 @@ class G1_29_ArmController:
         if self.simulation_mode:
             ChannelFactoryInitialize(1)
         else:
-            ChannelFactoryInitialize(0)
+            # Pin the DDS NIC to the robot LAN when ROBOT_INTERFACE is set; auto-determine
+            # otherwise picks the default-route/wifi NIC and never reaches the robot.
+            # unitree_sdk2py ignores CYCLONEDDS_URI, so the interface must be passed here.
+            ChannelFactoryInitialize(0, os.environ.get("ROBOT_INTERFACE") or None)
 
         if self.motion_mode:
             self.lowcmd_publisher = ChannelPublisher(kTopicLowCommand_Motion, hg_LowCmd)
@@ -120,6 +124,10 @@ class G1_29_ArmController:
         self.msg.mode_machine = self.get_mode_machine()
 
         self.all_motor_q = self.get_current_motor_q()
+        # Hold the current arm pose on startup instead of snapping toward zeros
+        # (q_target was initialized to np.zeros): avoids a fast ~20 rad/s lurch to
+        # the zero pose before the operator presses 's'.
+        self.q_target = self.get_current_dual_arm_q()
         logger_mp.info(f"Current all body motor state q:\n{self.all_motor_q} \n")
         logger_mp.info(f"Current two arms motor state q:\n{self.get_current_dual_arm_q()}\n")
         logger_mp.info("Lock all joints except two arms...\n")
@@ -383,7 +391,10 @@ class G1_23_ArmController:
         if self.simulation_mode:
             ChannelFactoryInitialize(1)
         else:
-            ChannelFactoryInitialize(0)
+            # Pin the DDS NIC to the robot LAN when ROBOT_INTERFACE is set; auto-determine
+            # otherwise picks the default-route/wifi NIC and never reaches the robot.
+            # unitree_sdk2py ignores CYCLONEDDS_URI, so the interface must be passed here.
+            ChannelFactoryInitialize(0, os.environ.get("ROBOT_INTERFACE") or None)
 
         if self.motion_mode:
             self.lowcmd_publisher = ChannelPublisher(kTopicLowCommand_Motion, hg_LowCmd)
@@ -411,6 +422,10 @@ class G1_23_ArmController:
         self.msg.mode_machine = self.get_mode_machine()
 
         self.all_motor_q = self.get_current_motor_q()
+        # Hold the current arm pose on startup instead of snapping toward zeros
+        # (q_target was initialized to np.zeros): avoids a fast ~20 rad/s lurch to
+        # the zero pose before the operator presses 's'.
+        self.q_target = self.get_current_dual_arm_q()
         logger_mp.info(f"Current all body motor state q:\n{self.all_motor_q} \n")
         logger_mp.info(f"Current two arms motor state q:\n{self.get_current_dual_arm_q()}\n")
         logger_mp.info("Lock all joints except two arms...\n")
@@ -665,7 +680,10 @@ class H1_2_ArmController:
         if self.simulation_mode:
             ChannelFactoryInitialize(1)
         else:
-            ChannelFactoryInitialize(0)
+            # Pin the DDS NIC to the robot LAN when ROBOT_INTERFACE is set; auto-determine
+            # otherwise picks the default-route/wifi NIC and never reaches the robot.
+            # unitree_sdk2py ignores CYCLONEDDS_URI, so the interface must be passed here.
+            ChannelFactoryInitialize(0, os.environ.get("ROBOT_INTERFACE") or None)
         self.lowcmd_publisher = ChannelPublisher(kTopicLowCommand_Debug, hg_LowCmd)
         self.lowcmd_publisher.Init()
         self.lowstate_subscriber = ChannelSubscriber(kTopicLowState, hg_LowState)
@@ -689,6 +707,10 @@ class H1_2_ArmController:
         self.msg.mode_machine = self.get_mode_machine()
 
         self.all_motor_q = self.get_current_motor_q()
+        # Hold the current arm pose on startup instead of snapping toward zeros
+        # (q_target was initialized to np.zeros): avoids a fast ~20 rad/s lurch to
+        # the zero pose before the operator presses 's'.
+        self.q_target = self.get_current_dual_arm_q()
         logger_mp.info(f"Current all body motor state q:\n{self.all_motor_q} \n")
         logger_mp.info(f"Current two arms motor state q:\n{self.get_current_dual_arm_q()}\n")
         logger_mp.info("Lock all joints except two arms...\n")
@@ -941,7 +963,10 @@ class H1_ArmController:
         if self.simulation_mode:
             ChannelFactoryInitialize(1)
         else:
-            ChannelFactoryInitialize(0)
+            # Pin the DDS NIC to the robot LAN when ROBOT_INTERFACE is set; auto-determine
+            # otherwise picks the default-route/wifi NIC and never reaches the robot.
+            # unitree_sdk2py ignores CYCLONEDDS_URI, so the interface must be passed here.
+            ChannelFactoryInitialize(0, os.environ.get("ROBOT_INTERFACE") or None)
         self.lowcmd_publisher = ChannelPublisher(kTopicLowCommand_Debug, go_LowCmd)
         self.lowcmd_publisher.Init()
         self.lowstate_subscriber = ChannelSubscriber(kTopicLowState, go_LowState)
@@ -967,6 +992,10 @@ class H1_ArmController:
         self.msg.gpio = 0
 
         self.all_motor_q = self.get_current_motor_q()
+        # Hold the current arm pose on startup instead of snapping toward zeros
+        # (q_target was initialized to np.zeros): avoids a fast ~20 rad/s lurch to
+        # the zero pose before the operator presses 's'.
+        self.q_target = self.get_current_dual_arm_q()
         logger_mp.info(f"Current all body motor state q:\n{self.all_motor_q} \n")
         logger_mp.info(f"Current two arms motor state q:\n{self.get_current_dual_arm_q()}\n")
         logger_mp.info("Lock all joints except two arms...\n")

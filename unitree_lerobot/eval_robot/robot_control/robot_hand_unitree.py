@@ -8,6 +8,7 @@ from unitree_sdk2py.idl.unitree_go.msg.dds_ import MotorCmds_, MotorStates_  # i
 from unitree_sdk2py.idl.default import unitree_go_msg_dds__MotorCmd_
 
 import numpy as np
+import os
 from enum import IntEnum
 import time
 import threading
@@ -322,13 +323,19 @@ class Dex1_1_Gripper_Controller:
         logger_mp.info("Initialize Dex1_1_Gripper_Controller OK!\n")
 
     def _subscribe_gripper_state(self):
+        # When DEX1_RIGHT_ONLY is set, only the RIGHT Dex1 gripper is installed.
+        # rt/dex1/left/state is never published, so a blocking Read() on the left would
+        # hang forever; we skip it and leave left_gripper_state_value at its default 0.0
+        # (the okra dataset's left-gripper dim is constant 0, so this matches training).
+        right_only = bool(os.environ.get("DEX1_RIGHT_ONLY"))
         while True:
-            left_gripper_msg = self.LeftGripperState_subscriber.Read()
+            left_gripper_msg = None if right_only else self.LeftGripperState_subscriber.Read()
             right_gripper_msg = self.RightGripperState_subscriber.Read()
             self.gripper_sub_ready = True
-            if left_gripper_msg is not None and right_gripper_msg is not None:
-                self.left_gripper_state_value.value = left_gripper_msg.states[0].q
+            if right_gripper_msg is not None:
                 self.right_gripper_state_value.value = right_gripper_msg.states[0].q
+            if left_gripper_msg is not None:
+                self.left_gripper_state_value.value = left_gripper_msg.states[0].q
             time.sleep(0.002)
 
     def ctrl_dual_gripper(self, dual_gripper_action):

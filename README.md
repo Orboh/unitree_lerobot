@@ -270,6 +270,10 @@ python src/lerobot/scripts/lerobot_train.py \
 
 If you want to use multi-GPU training, please refer to the details [here](https://github.com/huggingface/lerobot/blob/main/docs/source/multi_gpu_training.mdx)
 
+## オクラACT実機実行
+
+学習済みオクラACT（`sotata/act-okura-pick-06102026`）を実機G1上半身で動かす詳細手順は [docs/OKURA_ACT_REALROBOT.md](docs/OKURA_ACT_REALROBOT.md) を参照。
+
 # 4. 🤖 Real-World Testing
 
 To test your trained model on a real robot, you can use the eval_g1.py script located in the eval_robot folder. Here’s how to run it:

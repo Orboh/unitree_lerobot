@@ -487,10 +487,22 @@ UNIARML1_CONFIG = RobotConfig(
     json_action_data_name=["arm.qpos", "gripper.qpos"],
 )
 
+# Okra: single head camera (cam_left_high) + Dex1 (16-dim). Matches sotata/okura-pick
+# raw data which records only color_0. Reuses the Dex1 motor/state layout.
+G1_DEX1_SINGLE_CONFIG = RobotConfig(
+    motors=G1_DEX1_CONFIG.motors,
+    cameras=["cam_left_high"],
+    camera_to_image_key={"color_0": "cam_left_high"},
+    json_state_data_name=G1_DEX1_CONFIG.json_state_data_name,
+    json_action_data_name=G1_DEX1_CONFIG.json_action_data_name,
+)
+
+
 ROBOT_CONFIGS = {
     "Unitree_Z1_Single": Z1_SINGLE_CONFIG,
     "Unitree_Z1_Dual": Z1_CONFIG,
     "Unitree_G1_Dex1": G1_DEX1_CONFIG,
+    "Unitree_G1_Dex1_Single": G1_DEX1_SINGLE_CONFIG,
     "Unitree_G1_Dex1_Sim": G1_DEX1_CONFIG_SIM,
     "Unitree_G1_Dex3": G1_DEX3_CONFIG,
     "Unitree_G1_Brainco": G1_BRAINCO_CONFIG,
