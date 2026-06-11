@@ -78,17 +78,9 @@ def eval_policy(
         arm_ctrl, arm_ik, ee_shared_mem, arm_dof, ee_dof = (
             robot_interface[key] for key in ["arm_ctrl", "arm_ik", "ee_shared_mem", "arm_dof", "ee_dof"]
         )
-        tv_img_array, wrist_img_array, tv_img_shape, wrist_img_shape, is_binocular, has_wrist_cam = (
-            image_info[key]
-            for key in [
-                "tv_img_array",
-                "wrist_img_array",
-                "tv_img_shape",
-                "wrist_img_shape",
-                "is_binocular",
-                "has_wrist_cam",
-            ]
-        )
+        # setup_image_client now returns (image_client, image_config) for the ZMQ
+        # ImageClient pipeline (replaces the old shared-memory tv_img_array/* dict).
+        img_client, image_config = image_info
 
         # Get initial pose from the first step of the dataset
         from_idx = dataset.meta.episodes["dataset_from_index"][0]
@@ -111,7 +103,7 @@ def eval_policy(
                 loop_start_time = time.perf_counter()
                 # 1. Get Observations
                 observation, current_arm_q = process_images_and_observations(
-                    tv_img_array, wrist_img_array, tv_img_shape, wrist_img_shape, is_binocular, has_wrist_cam, arm_ctrl
+                    img_client, image_config, arm_ctrl
                 )
                 left_ee_state = right_ee_state = np.array([])
                 if cfg.ee:
@@ -162,8 +154,12 @@ def eval_policy(
     except Exception as e:
         logger_mp.info(f"An error occurred: {e}")
     finally:
-        if image_info:
-            cleanup_resources(image_info)
+        # image_info is now (image_client, image_config); close the ZMQ client.
+        if image_info is not None:
+            try:
+                image_info[0].close()
+            except Exception as e:
+                logger_mp.warning(f"Image client close failed: {e}")
 
 
 @parser.wrap()
